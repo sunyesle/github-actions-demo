@@ -1,4 +1,4 @@
-name: Java CI with Gradle
+name: CI CD
 
 on:
   push:
@@ -29,3 +29,28 @@ jobs:
 
       - name: Build with Gradle Wrapper
         run: ./gradlew build
+
+      - name: Change build file name
+        run: mv ./build/libs/*SNAPSHOT.jar ./app.jar
+
+      - name: SCP
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          source: app.jar
+          target: /home/ubuntu/app/temp
+
+      - name: SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+             set -e
+             /home/ubuntu/app/stop.sh
+             mv /home/ubuntu/app/temp/app.jar /home/ubuntu/app/current/app.jar
+             /home/ubuntu/app/start.sh
+             rm -f /home/ubuntu/app/temp/app.jar
