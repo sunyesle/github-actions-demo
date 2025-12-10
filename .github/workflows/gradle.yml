@@ -44,13 +44,18 @@ jobs:
 
       - name: SSH
         uses: appleboy/ssh-action@v1
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_KEY }}
+          envs: DB_URL,DB_USERNAME,DB_PASSWORD
           script: |
-             set -e
-             /home/ubuntu/app/stop.sh
-             mv /home/ubuntu/app/temp/app.jar /home/ubuntu/app/current/app.jar
-             /home/ubuntu/app/start.sh
-             rm -f /home/ubuntu/app/temp/app.jar
+            set -e
+            /home/ubuntu/app/stop.sh
+            mv /home/ubuntu/app/temp/app.jar /home/ubuntu/app/current/app.jar
+            /home/ubuntu/app/start.sh
+            rm -f /home/ubuntu/app/temp/app.jar
